@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Systems Thinking: Environmental Science — Improper Waste Disposal</title>
+  <!-- Google Font: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       SCROLLBAR DESIGN TOKENS (Edit colors here easily)
+       ========================================================================= */
+    :root {
+      --scrollbar-size: 8px;
+      --scrollbar-track: rgba(255, 255, 255, 0.05);
+      --scrollbar-thumb: rgba(96, 165, 250, 0.6);
+      --scrollbar-thumb-hover: rgba(125, 211, 252, 0.92);
+      --scrollbar-thumb-glow: 0 0 8px rgba(96, 165, 250, 0.75);
+    }
+
+    /* Custom Dark Glass Scrollbars (All scrollable areas) */
+    .info-scroll,
+    .detail-layout {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    .info-scroll::-webkit-scrollbar,
+    .detail-layout::-webkit-scrollbar {
+      width: var(--scrollbar-size);
+      height: var(--scrollbar-size);
+    }
+
+    .info-scroll::-webkit-scrollbar-track,
+    .detail-layout::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+      border-radius: 999px;
+      margin: 6px 0;
+    }
+
+    .info-scroll::-webkit-scrollbar-thumb,
+    .detail-layout::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 999px;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .info-scroll::-webkit-scrollbar-thumb:hover,
+    .detail-layout::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+      box-shadow: var(--scrollbar-thumb-glow);
+    }
+
+    .info-scroll::-webkit-scrollbar-button,
+    .detail-layout::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* =========================================================================
+       RESET & BASE TYPOGRAPHY
+       - Titles & headers: 30px
+       - All other text (nodes, buttons, panels): 26px
+       - Page must NOT scroll
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Poppins', sans-serif;
+      color: #f8fafc;
+      background: linear-gradient(135deg, #071923 0%, #0b2e33 50%, #061826 100%);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    button {
+      font-family: 'Poppins', sans-serif;
+      font-size: 26px;
+      color: #f8fafc;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(10, 25, 35, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 14px;
+      transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    button:hover {
+      background: rgba(20, 48, 66, 0.85);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    /* =========================================================================
+       MAIN SCREEN WRAPPER
+       - Contains the main-map photo, overlay, header, map, controls, Guide btn
+       - Completely hidden (display: none) when a detail page is open
+       ========================================================================= */
+    #main-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      opacity: 1;
+      transition: opacity 0.25s ease;
+    }
+
+    #main-screen.fading-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #main-screen.hidden {
+      display: none;
+    }
+
+    .main-bg-layer {
+      position: fixed;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 14, 22, 0.65);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       TOP HEADER (No tabs or menu bar)
+       ========================================================================= */
+    .app-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: 18px 28px;
+      pointer-events: none;
+      text-align: center;
+      background: linear-gradient(to bottom, rgba(4, 14, 22, 0.72), transparent);
+    }
+
+    .app-header h1 {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+    }
+
+    .app-header p {
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1.25;
+      color: #cbd5e1;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+    }
+
+    /* =========================================================================
+       MAIN MAP VIEWPORT & 3000 x 2000 WORLD
+       ========================================================================= */
+    #viewport {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      overflow: hidden;
+      cursor: grab;
+    }
+
+    #viewport.dragging {
+      cursor: grabbing;
+    }
+
+    #world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3000px;
+      height: 2000px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    /* SVG Layer for curved arrows */
+    #links-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3000px;
+      height: 2000px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    @keyframes flowDash {
+      from {
+        stroke-dashoffset: 36;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .link-group {
+      transition: opacity 0.3s ease;
+    }
+
+    .link-group.dimmed {
+      opacity: 0.14;
+    }
+
+    .link-path {
+      fill: none;
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      stroke-dasharray: 18 18;
+      animation: flowDash 1.4s linear infinite;
+      transition: stroke-width 0.25s ease, filter 0.25s ease;
+    }
+
+    .link-group.highlighted .link-path {
+      stroke-width: 8;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.55));
+    }
+
+    .link-plus {
+      stroke: #3b82f6; /* Blue for S+ */
+    }
+
+    .link-minus {
+      stroke: #ef4444; /* Red for O- */
+    }
+
+    .link-label-bg {
+      fill: rgba(7, 19, 28, 0.88);
+      stroke-width: 2.5;
+    }
+
+    .link-label-text {
+      font-family: 'Poppins', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* Main 8 Nodes */
+    .main-node {
+      position: absolute;
+      width: 360px;
+      min-height: 150px;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 26px 28px;
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.25;
+      border-radius: 24px;
+      background: rgba(10, 28, 42, 0.72);
+      border: 3px solid rgba(148, 197, 255, 0.45);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .main-node:hover {
+      border-color: #60a5fa;
+      background: rgba(16, 44, 66, 0.88);
+      box-shadow: 0 16px 42px rgba(59, 130, 246, 0.38);
+      transform: translate(-50%, -50%) scale(1.05);
+      z-index: 12;
+    }
+
+    /* =========================================================================
+       8 SEPARATE FULL-SCREEN DETAIL PAGES (100vw x 100vh)
+       - Each has its own background photo + 65% dark overlay
+       - Header (30px) top-left, "Back to map" top-right
+       - Semi-transparent dark glass diagram & info card
+       ========================================================================= */
+    .detail-page {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      overflow: hidden;
+    }
+
+    .detail-page.visible {
+      display: flex;
+    }
+
+    .detail-page.fade-in {
+      opacity: 1;
+    }
+
+    .detail-page-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 14, 22, 0.66);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .detail-page-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 24px 32px;
+      flex-shrink: 0;
+    }
+
+    .detail-page-header h1 {
+      font-size: 30px;
+      font-weight: 700;
+      color: #f8fafc;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+    }
+
+    .detail-back-btn {
+      padding: 12px 24px;
+      font-size: 26px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .detail-page-content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-height: 0;
+      padding: 0 32px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-layout {
+      width: 100%;
+      max-width: 1480px;
+      height: 100%;
+      max-height: 760px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .glass-panel {
+      background: rgba(6, 18, 28, 0.54);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 26px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .glass-panel h2 {
+      font-size: 30px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #f8fafc;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .sub-diagram-wrap {
+      flex: 1;
+      width: 100%;
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sub-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .info-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .info-text {
+      font-size: 26px;
+      line-height: 1.38;
+      color: #f1f5f9;
+    }
+
+    .effect-box {
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 26px;
+      line-height: 1.35;
+    }
+
+    .effect-label {
+      display: block;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 4px;
+    }
+
+    /* =========================================================================
+       BOTTOM-RIGHT NAVIGATION CONTROLS (Pan, +, -, Reset)
+       ========================================================================= */
+    .controls {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ctrl-btn {
+      min-width: 58px;
+      height: 58px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 58px);
+      grid-template-rows: repeat(2, 58px);
+      gap: 6px;
+    }
+
+    .dpad-up { grid-column: 2; grid-row: 1; }
+    .dpad-left { grid-column: 1; grid-row: 2; }
+    .dpad-down { grid-column: 2; grid-row: 2; }
+    .dpad-right { grid-column: 3; grid-row: 2; }
+
+    /* Responsive adjustments for smaller screens */
+    @media (max-width: 1024px) {
+      .detail-layout {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+      .app-header h1, .app-header p {
+        font-size: 24px;
+      }
+      .detail-page-header {
+        padding: 18px 20px;
+      }
+      .detail-page-content {
+        padding: 0 20px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =====================================================================
+       MAIN SCREEN (Completely hidden with display:none when a detail page opens)
+       ===================================================================== -->
+  <div id="main-screen">
+    <!-- Main Map Photo Background (ONLY on main screen) -->
+    <div id="main-bg" class="main-bg-layer"></div>
+    <div class="bg-overlay"></div>
+
+    <!-- Top Header (No tabs or menu bar) -->
+    <header class="app-header">
+      <h1>Systems Thinking: Environmental Science</h1>
+      <p>One Problem, Many Connections: Improper Waste Disposal</p>
+    </header>
+
+    <!-- Main Pannable & Zoomable Map Viewport -->
+    <main id="viewport" aria-label="Interactive causal map">
+      <div id="world">
+        <svg id="links-svg" viewBox="0 0 3000 2000" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="nodes-layer"></div>
+      </div>
+    </main>
+
+    <!-- Bottom-Right Navigation Controls -->
+    <div class="controls" aria-label="Map controls">
+      <div class="controls-row">
+        <button class="ctrl-btn" id="btn-reset" type="button" title="Reset view">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container where the 8 separate full-screen detail pages are mounted -->
+  <div id="detail-pages-container"></div>
+
+  <script>
+    /* =========================================================================
+       1. EDITABLE BACKGROUND PHOTOGRAPH URLs
+       - Swap any URL below with your preferred real photograph.
+       - If a photo fails to load, the view falls back to a dark blue-green gradient.
+       ========================================================================= */
+    const BACKGROUND_URL =
+      'https://images.unsplash.com/photo-1618477461853-cf6ed80faba5?auto=format&fit=crop&w=1920&q=80';
+
+    const FALLBACK_GRADIENT =
+      'linear-gradient(135deg, #071923 0%, #0b3438 50%, #061826 100%)';
+
+    const CATEGORY_BACKGROUNDS = {
+      'human-behavior':
+        'https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?auto=format&fit=crop&w=1920&q=80',
+      'consumption-patterns':
+        'https://images.unsplash.com/photo-1584467541268-b040f83be3fd?auto=format&fit=crop&w=1920&q=80',
+      'waste-generation':
+        'https://images.unsplash.com/photo-1604187351574-c75ca79f5807?auto=format&fit=crop&w=1920&q=80',
+      'waste-collection':
+        'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=1920&q=80',
+      'drainage-systems':
+        'https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=1920&q=80',
+      'water-pollution':
+        'https://images.unsplash.com/photo-1621451537084-482c73073a0f?auto=format&fit=crop&w=1920&q=80',
+      'public-health':
+        'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1920&q=80',
+      'government-policies':
+        'https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=1920&q=80'
+    };
+
+    /* =========================================================================
+       2. EDITABLE MAIN MAP NODES & DETAIL CONTENT
+       - Exactly 8 nodes spread across a 3000 x 2000 canvas in a loop layout.
+       - Sub-causes appear ONLY on that category's separate full-screen page.
+       ========================================================================= */
+    const NODES = [
+      {
+        id: 'human-behavior',
+        label: 'Human Behavior',
+        x: 520,
+        y: 440,
+        explanation:
+          'Daily choices such as littering and skipping waste segregation start the cycle of improper waste disposal. When people feel little personal responsibility for shared spaces, trash quickly escapes proper bins and spreads through the community.',
+        shortTerm: 'Scattered litter in hallways, streets, and open lots.',
+        longTerm: 'Normalized polluting habits across generations and worsening environmental decay.',
+        subCauses: [
+          'Littering habits',
+          'Lack of waste segregation',
+          'Low environmental awareness',
+          'Weak sense of responsibility'
+        ],
+        subLinks: [
+          { from: 2, to: 0, type: 'O-' },
+          { from: 2, to: 1, type: 'O-' },
+          { from: 3, to: 0, type: 'S+' },
+          { from: 3, to: 1, type: 'S+' }
+        ]
+      },
+      {
+        id: 'consumption-patterns',
+        label: 'Consumption Patterns',
+        x: 1500,
+        y: 340,
+        explanation:
+          'Heavy reliance on single-use plastics, packaged convenience food, and fast consumerism increases the flow of disposable items entering homes and schools. As population grows, total demand multiplies waste output every day.',
+        shortTerm: 'More plastic wrappers, bottles, and disposable cups thrown away daily.',
+        longTerm: 'Depleted natural resources and unsustainable landfill pressure.',
+        subCauses: [
+          'Single-use plastics',
+          'Packaged and convenience food',
+          'Fast consumerism',
+          'Population growth'
+        ],
+        subLinks: [
+          { from: 3, to: 2, type: 'S+' },
+          { from: 2, to: 1, type: 'S+' },
+          { from: 1, to: 0, type: 'S+' },
+          { from: 2, to: 0, type: 'S+' }
+        ]
+      },
+      {
+        id: 'waste-generation',
+        label: 'Waste Generation',
+        x: 2480,
+        y: 460,
+        explanation:
+          'The combined volume of garbage, mixed unsegregated waste, and non-biodegradable materials overwhelms local storage. Without sorting at the source, recyclables and compostables become contaminated and unusable.',
+        shortTerm: 'Overflowing trash bins and foul-smelling waste piles.',
+        longTerm: 'Rapid accumulation of persistent waste that remains in the environment for decades.',
+        subCauses: [
+          'Volume of garbage',
+          'Mixed (unsegregated) waste',
+          'Non-biodegradable waste'
+        ],
+        subLinks: [
+          { from: 1, to: 0, type: 'S+' },
+          { from: 2, to: 0, type: 'S+' },
+          { from: 1, to: 2, type: 'S+' }
+        ]
+      },
+      {
+        id: 'waste-collection',
+        label: 'Waste Collection',
+        x: 2520,
+        y: 1080,
+        explanation:
+          'Irregular garbage pickup, too few bins, and limited landfill capacity make it hard to remove trash reliably. When collection falls behind, residents resort to open dumping along roadsides and waterways.',
+        shortTerm: 'Uncollected garbage bags piling up on sidewalks and corners.',
+        longTerm: 'Chronic open dumpsites that contaminate surrounding soil and water.',
+        subCauses: [
+          'Irregular garbage pickup',
+          'Not enough bins',
+          'Limited landfill capacity',
+          'Open dumping'
+        ],
+        subLinks: [
+          { from: 0, to: 3, type: 'S+' },
+          { from: 1, to: 3, type: 'S+' },
+          { from: 2, to: 3, type: 'S+' },
+          { from: 2, to: 0, type: 'S+' }
+        ]
+      },
+      {
+        id: 'drainage-systems',
+        label: 'Drainage Systems',
+        x: 2220,
+        y: 1620,
+        explanation:
+          'Loose plastics and uncollected garbage are washed into street inlets by rain, clogging canals and drains. Blocked channels sharply reduce water flow, turning ordinary downpours into damaging floods.',
+        shortTerm: 'Standing water on streets and localized flash flooding during heavy rain.',
+        longTerm: 'Structural damage to roads and repeated disruption of homes and schools.',
+        subCauses: [
+          'Clogged canals and drains',
+          'Reduced water flow',
+          'Flooding'
+        ],
+        subLinks: [
+          { from: 0, to: 1, type: 'S+' },
+          { from: 1, to: 2, type: 'S+' }
+        ]
+      },
+      {
+        id: 'water-pollution',
+        label: 'Water Pollution',
+        x: 1320,
+        y: 1680,
+        explanation:
+          'Trash carried through drains empties into rivers and creeks, breaking down into microplastics and leaching toxins. Contaminated waterways harm aquatic life and threaten safe drinking water supplies.',
+        shortTerm: 'Floating plastic debris, murky water, and dead fish along riverbanks.',
+        longTerm: 'Loss of aquatic biodiversity and long-term contamination of water sources.',
+        subCauses: [
+          'Contaminated rivers and creeks',
+          'Microplastics',
+          'Harm to aquatic life',
+          'Unsafe drinking water'
+        ],
+        subLinks: [
+          { from: 0, to: 1, type: 'S+' },
+          { from: 1, to: 2, type: 'S+' },
+          { from: 0, to: 3, type: 'S+' },
+          { from: 1, to: 3, type: 'S+' }
+        ]
+      },
+      {
+        id: 'public-health',
+        label: 'Public Health',
+        x: 540,
+        y: 1520,
+        explanation:
+          'Stagnant floodwater, pests, and polluted water expose communities to dengue, leptospirosis, diarrhea, and skin diseases. As illnesses rise, families and clinics face higher medical costs.',
+        shortTerm: 'Foul odors, pests, and sudden spikes in waterborne and mosquito-borne illness.',
+        longTerm: 'Chronic community health burdens and lost school or work days.',
+        subCauses: [
+          'Dengue and leptospirosis',
+          'Diarrhea and skin diseases',
+          'Foul odor and pests',
+          'Higher medical costs'
+        ],
+        subLinks: [
+          { from: 2, to: 0, type: 'S+' },
+          { from: 0, to: 3, type: 'S+' },
+          { from: 1, to: 3, type: 'S+' },
+          { from: 2, to: 1, type: 'S+' }
+        ]
+      },
+      {
+        id: 'government-policies',
+        label: 'Government Policies',
+        x: 420,
+        y: 960,
+        explanation:
+          'Laws such as the RA 9003 Ecological Solid Waste Management Act exist to guide waste reduction, yet weak enforcement and limited budgets reduce their impact. Without strong education programs, policy goals rarely change daily behavior.',
+        shortTerm: 'Inconsistent fines, missing signage, and uneven barangay compliance.',
+        longTerm: 'Persistent systemic waste problems unless enforcement and funding grow together.',
+        subCauses: [
+          'Weak enforcement',
+          'Limited budget',
+          'RA 9003 Ecological Solid Waste Management Act',
+          'Lack of education programs'
+        ],
+        subLinks: [
+          { from: 1, to: 0, type: 'S+' },
+          { from: 1, to: 3, type: 'S+' },
+          { from: 2, to: 0, type: 'O-' },
+          { from: 3, to: 0, type: 'S+' }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       3. EDITABLE MAIN MAP LINKS (Exact 10 connections requested)
+       ========================================================================= */
+    const LINKS = [
+      { from: 'human-behavior', to: 'consumption-patterns', type: 'S+', curve: -95 },
+      { from: 'consumption-patterns', to: 'waste-generation', type: 'S+', curve: -95 },
+      { from: 'waste-generation', to: 'waste-collection', type: 'S+', curve: 95 },
+      { from: 'waste-collection', to: 'drainage-systems', type: 'S+', curve: 110 },
+      { from: 'drainage-systems', to: 'water-pollution', type: 'S+', curve: 100 },
+      { from: 'water-pollution', to: 'public-health', type: 'S+', curve: 105 },
+      { from: 'public-health', to: 'government-policies', type: 'S+', curve: -115 },
+      { from: 'government-policies', to: 'human-behavior', type: 'O-', curve: -110 },
+      { from: 'government-policies', to: 'waste-collection', type: 'S+', curve: -120 },
+      { from: 'human-behavior', to: 'waste-generation', type: 'S+', curve: 210 }
+    ];
+
+    /* =========================================================================
+       4. BACKGROUND LOADER WITH FALLBACK GRADIENT
+       ========================================================================= */
+    function applyPhotoOrFallback(element, url) {
+      element.style.backgroundImage = FALLBACK_GRADIENT;
+      if (!url) return;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        element.style.backgroundImage = `url('${url}')`;
+      };
+      img.onerror = () => {
+        element.style.backgroundImage = FALLBACK_GRADIENT;
+      };
+      img.src = url;
+    }
+
+    // Apply main map background photograph
+    const mainBg = document.getElementById('main-bg');
+    applyPhotoOrFallback(mainBg, BACKGROUND_URL);
+
+    /* =========================================================================
+       6. BUILD MAIN MAP (SVG ARROWS + 8 NODES)
+       ========================================================================= */
+    const WORLD_W = 3000;
+    const WORLD_H = 2000;
+    const mainScreen = document.getElementById('main-screen');
+    const linksSvg = document.getElementById('links-svg');
+    const nodesLayer = document.getElementById('nodes-layer');
+    const nodeMap = new Map(NODES.map((n) => [n.id, n]));
+    const linkEls = [];
+
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    // Arrowhead markers for main map
+    const defs = createSvgEl('defs');
+    const arrowPlus = createSvgEl('marker', {
+      id: 'arrow-plus',
+      viewBox: '0 0 12 12',
+      refX: '10',
+      refY: '6',
+      markerWidth: '8',
+      markerHeight: '8',
+      orient: 'auto'
+    });
+    arrowPlus.appendChild(createSvgEl('path', { d: 'M 0 0 L 12 6 L 0 12 z', fill: '#3b82f6' }));
+
+    const arrowMinus = createSvgEl('marker', {
+      id: 'arrow-minus',
+      viewBox: '0 0 12 12',
+      refX: '10',
+      refY: '6',
+      markerWidth: '8',
+      markerHeight: '8',
+      orient: 'auto'
+    });
+    arrowMinus.appendChild(createSvgEl('path', { d: 'M 0 0 L 12 6 L 0 12 z', fill: '#ef4444' }));
+
+    defs.appendChild(arrowPlus);
+    defs.appendChild(arrowMinus);
+    linksSvg.appendChild(defs);
+
+    // Helper: pick which side of box `from` faces `to`
+    function pickSide(from, to) {
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        return dx >= 0 ? 'right' : 'left';
+      }
+      return dy >= 0 ? 'bottom' : 'top';
+    }
+
+    // Helper: distribute connection points evenly along a box side
+    function getSidePoint(node, side, index, total, halfW, halfH, gap = 0) {
+      const t = (index + 1) / (total + 1);
+      if (side === 'left') {
+        return { x: node.x - halfW - gap, y: node.y - halfH + t * (halfH * 2) };
+      }
+      if (side === 'right') {
+        return { x: node.x + halfW + gap, y: node.y - halfH + t * (halfH * 2) };
+      }
+      if (side === 'top') {
+        return { x: node.x - halfW + t * (halfW * 2), y: node.y - halfH - gap };
+      }
+      return { x: node.x - halfW + t * (halfW * 2), y: node.y + halfH + gap };
+    }
+
+    // Pre-assign unique, evenly spaced edge ports for every link (main map)
+    function computeEdgePorts(items, getPos, halfW, halfH, gap = 0) {
+      const sideBuckets = new Map(); // key: `${nodeId}:${side}` -> array of port refs
+      const getBucket = (id, side) => {
+        const key = `${id}:${side}`;
+        if (!sideBuckets.has(key)) sideBuckets.set(key, []);
+        return sideBuckets.get(key);
+      };
+
+      const assignments = items.map((item, idx) => {
+        const src = getPos(item.from);
+        const dst = getPos(item.to);
+        const fromSide = pickSide(src, dst);
+        const toSide = pickSide(dst, src);
+        getBucket(item.from, fromSide).push({ idx, kind: 'out', other: dst });
+        getBucket(item.to, toSide).push({ idx, kind: 'in', other: src });
+        return { fromSide, toSide, start: null, end: null };
+      });
+
+      for (const [key, list] of sideBuckets.entries()) {
+        const [id, side] = key.split(':');
+        const node = getPos(isNaN(id) ? id : Number(id));
+        // Sort by position of the opposite node so lines do not cross unnecessarily
+        list.sort((a, b) => {
+          if (side === 'left' || side === 'right') return a.other.y - b.other.y;
+          return a.other.x - b.other.x;
+        });
+        list.forEach((entry, i) => {
+          const pt = getSidePoint(node, side, i, list.length, halfW, halfH, gap);
+          if (entry.kind === 'out') assignments[entry.idx].start = pt;
+          else assignments[entry.idx].end = pt;
+        });
+      }
+
+      return assignments;
+    }
+
+    // Draw main links with evenly spaced, non-overlapping edge ports
+    const mainPorts = computeEdgePorts(
+      LINKS,
+      (id) => nodeMap.get(id),
+      192,
+      88,
+      8
+    );
+
+    LINKS.forEach((link, idx) => {
+      const start = mainPorts[idx].start;
+      const end = mainPorts[idx].end;
+
+      const mx = (start.x + end.x) / 2;
+      const my = (start.y + end.y) / 2;
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const cx = mx + nx * link.curve;
+      const cy = my + ny * link.curve;
+
+      const g = createSvgEl('g', { class: 'link-group' });
+      const isPlus = link.type === 'S+';
+      const path = createSvgEl('path', {
+        d: `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${end.x.toFixed(1)} ${end.y.toFixed(1)}`,
+        class: `link-path ${isPlus ? 'link-plus' : 'link-minus'}`,
+        'marker-end': isPlus ? 'url(#arrow-plus)' : 'url(#arrow-minus)'
+      });
+
+      // Midpoint of quadratic bezier at t = 0.5
+      const lx = 0.25 * start.x + 0.5 * cx + 0.25 * end.x;
+      const ly = 0.25 * start.y + 0.5 * cy + 0.25 * end.y;
+
+      const badge = createSvgEl('rect', {
+        x: lx - 36,
+        y: ly - 22,
+        width: 72,
+        height: 44,
+        rx: 12,
+        class: 'link-label-bg',
+        stroke: isPlus ? '#3b82f6' : '#ef4444'
+      });
+
+      const label = createSvgEl('text', {
+        x: lx,
+        y: ly,
+        class: 'link-label-text',
+        fill: isPlus ? '#93c5fd' : '#fca5a5'
+      });
+      label.textContent = link.type;
+
+      g.appendChild(path);
+      g.appendChild(badge);
+      g.appendChild(label);
+      linksSvg.appendChild(g);
+
+      linkEls.push({ el: g, from: link.from, to: link.to });
+    });
+
+    // Draw 8 main nodes
+    NODES.forEach((node) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'main-node';
+      btn.style.left = `${node.x}px`;
+      btn.style.top = `${node.y}px`;
+      btn.textContent = node.label;
+
+      btn.addEventListener('mouseenter', () => highlightConnections(node.id));
+      btn.addEventListener('mouseleave', () => clearHighlight());
+      btn.addEventListener('click', (e) => {
+        if (didDrag) return;
+        e.stopPropagation();
+        openDetailPage(node.id, true);
+      });
+
+      nodesLayer.appendChild(btn);
+    });
+
+    function highlightConnections(nodeId) {
+      if (activePageId) return;
+      linkEls.forEach((l) => {
+        const connected = l.from === nodeId || l.to === nodeId;
+        l.el.classList.toggle('highlighted', connected);
+        l.el.classList.toggle('dimmed', !connected);
+      });
+    }
+
+    function clearHighlight() {
+      linkEls.forEach((l) => {
+        l.el.classList.remove('highlighted', 'dimmed');
+      });
+    }
+
+    /* =========================================================================
+       7. SMOOTH CAMERA (PAN, ZOOM, PINCH, BUTTONS, KEYBOARD)
+       ========================================================================= */
+    const viewport = document.getElementById('viewport');
+    const world = document.getElementById('world');
+
+    const cam = { x: WORLD_W / 2, y: WORLD_H / 2, zoom: 0.55 };
+    const target = { x: WORLD_W / 2, y: WORLD_H / 2, zoom: 0.55 };
+
+    function getFitZoom() {
+      const zx = (window.innerWidth * 0.92) / WORLD_W;
+      const zy = (window.innerHeight * 0.8) / WORLD_H;
+      return Math.max(0.28, Math.min(zx, zy, 0.78));
+    }
+
+    function resetCamera() {
+      target.x = WORLD_W / 2;
+      target.y = WORLD_H / 2;
+      target.zoom = getFitZoom();
+    }
+
+    // Snap initial view cleanly
+    resetCamera();
+    cam.x = target.x;
+    cam.y = target.y;
+    cam.zoom = target.zoom;
+
+    function applyCamera() {
+      const tx = window.innerWidth / 2 - cam.x * cam.zoom;
+      const ty = window.innerHeight / 2 - cam.y * cam.zoom;
+      world.style.transform = `translate(${tx}px, ${ty}px) scale(${cam.zoom})`;
+    }
+
+    function animate() {
+      const ease = 0.12;
+      cam.x += (target.x - cam.x) * ease;
+      cam.y += (target.y - cam.y) * ease;
+      cam.zoom += (target.zoom - cam.zoom) * ease;
+      applyCamera();
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    function clampTarget() {
+      target.zoom = Math.max(0.25, Math.min(2.2, target.zoom));
+      target.x = Math.max(100, Math.min(WORLD_W - 100, target.x));
+      target.y = Math.max(100, Math.min(WORLD_H - 100, target.y));
+    }
+
+    // Pointer / Mouse Drag
+    let isDragging = false;
+    let didDrag = false;
+    let startX = 0;
+    let startY = 0;
+    let startCamX = 0;
+    let startCamY = 0;
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (activePageId) return;
+      isDragging = true;
+      didDrag = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      startCamX = target.x;
+      startCamY = target.y;
+      viewport.classList.add('dragging');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.hypot(dx, dy) > 6) didDrag = true;
+      target.x = startCamX - dx / target.zoom;
+      target.y = startCamY - dy / target.zoom;
+      clampTarget();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      viewport.classList.remove('dragging');
+      setTimeout(() => (didDrag = false), 30);
+    });
+
+    // Mouse Wheel Zoom
+    viewport.addEventListener(
+      'wheel',
+      (e) => {
+        if (activePageId) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        target.zoom *= factor;
+        clampTarget();
+      },
+      { passive: false }
+    );
+
+    // Touch Drag & Pinch Zoom
+    let lastPinchDist = null;
+    viewport.addEventListener(
+      'touchstart',
+      (e) => {
+        if (activePageId) return;
+        if (e.touches.length === 1) {
+          isDragging = true;
+          didDrag = false;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          startCamX = target.x;
+          startCamY = target.y;
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          lastPinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      },
+      { passive: false }
+    );
+
+    viewport.addEventListener(
+      'touchmove',
+      (e) => {
+        if (activePageId) return;
+        if (e.touches.length === 1 && isDragging) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - startX;
+          const dy = e.touches[0].clientY - startY;
+          if (Math.hypot(dx, dy) > 6) didDrag = true;
+          target.x = startCamX - dx / target.zoom;
+          target.y = startCamY - dy / target.zoom;
+          clampTarget();
+        } else if (e.touches.length === 2 && lastPinchDist) {
+          e.preventDefault();
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          target.zoom *= dist / lastPinchDist;
+          lastPinchDist = dist;
+          clampTarget();
+        }
+      },
+      { passive: false }
+    );
+
+    viewport.addEventListener('touchend', () => {
+      isDragging = false;
+      lastPinchDist = null;
+      setTimeout(() => (didDrag = false), 30);
+    });
+
+    // On-screen buttons
+    const panStep = () => 240 / target.zoom;
+    document.getElementById('btn-reset').addEventListener('click', resetCamera);
+
+    // Keyboard arrows & Escape
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (activePageId) closeDetailPage(true);
+        return;
+      }
+      if (activePageId) return;
+      if (e.key === 'ArrowUp') { target.y -= panStep(); clampTarget(); }
+      else if (e.key === 'ArrowDown') { target.y += panStep(); clampTarget(); }
+      else if (e.key === 'ArrowLeft') { target.x -= panStep(); clampTarget(); }
+      else if (e.key === 'ArrowRight') { target.x += panStep(); clampTarget(); }
+    });
+
+    window.addEventListener('resize', () => {
+      if (!activePageId) resetCamera();
+    });
+
+    /* =========================================================================
+       8. 8 SEPARATE FULL-SCREEN DETAIL PAGES
+       - Each page is its own full-screen section (100vw x 100vh)
+       - Fade out main screen -> display:none -> fade in detail page
+       - Supports "Back to map", Escape key, and browser Back button
+       ========================================================================= */
+    const detailContainer = document.getElementById('detail-pages-container');
+    const detailPages = new Map();
+    let activePageId = null;
+    let isTransitioning = false;
+
+    function buildSubDiagramSvg(node) {
+      const svg = createSvgEl('svg', {
+        class: 'sub-svg',
+        viewBox: '0 0 960 560',
+        xmlns: 'http://www.w3.org/2000/svg'
+      });
+
+      const plusId = `sub-plus-${node.id}`;
+      const minusId = `sub-minus-${node.id}`;
+
+      const sDefs = createSvgEl('defs');
+      const mPlus = createSvgEl('marker', {
+        id: plusId,
+        viewBox: '0 0 10 10',
+        refX: '9',
+        refY: '5',
+        markerWidth: '7',
+        markerHeight: '7',
+        orient: 'auto'
+      });
+      mPlus.appendChild(createSvgEl('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: '#60a5fa' }));
+
+      const mMinus = createSvgEl('marker', {
+        id: minusId,
+        viewBox: '0 0 10 10',
+        refX: '9',
+        refY: '5',
+        markerWidth: '7',
+        markerHeight: '7',
+        orient: 'auto'
+      });
+      mMinus.appendChild(createSvgEl('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: '#f87171' }));
+
+      sDefs.appendChild(mPlus);
+      sDefs.appendChild(mMinus);
+      svg.appendChild(sDefs);
+
+      // Separate layers: arrows strictly below, boxes strictly on top
+      const arrowsLayer = createSvgEl('g', { class: 'sub-arrows-layer' });
+      const labelsLayer = createSvgEl('g', { class: 'sub-labels-layer' });
+      const boxesLayer = createSvgEl('g', { class: 'sub-boxes-layer' });
+      svg.appendChild(arrowsLayer);
+      svg.appendChild(labelsLayer);
+      svg.appendChild(boxesLayer);
+
+      const boxW = 300;
+      const boxH = 128;
+      const halfW = boxW / 2;
+      const halfH = boxH / 2;
+      const gap = 8; // 8px gap so arrowhead sits cleanly outside the box
+
+      // Wide spacing: 260px horizontal gap, 184px vertical gap (>= 120px)
+      const positions =
+        node.subCauses.length === 3
+          ? [
+              { x: 200, y: 120 },
+              { x: 760, y: 120 },
+              { x: 480, y: 432 }
+            ]
+          : [
+              { x: 200, y: 120 },
+              { x: 760, y: 120 },
+              { x: 200, y: 432 },
+              { x: 760, y: 432 }
+            ];
+
+      const subPorts = computeEdgePorts(
+        node.subLinks,
+        (idx) => positions[idx],
+        halfW,
+        halfH,
+        gap
+      );
+
+      node.subLinks.forEach((sl, idx) => {
+        const { x: x1, y: y1 } = subPorts[idx].start;
+        const { x: x2, y: y2 } = subPorts[idx].end;
+        const isPlus = sl.type === 'S+';
+
+        arrowsLayer.appendChild(
+          createSvgEl('line', {
+            x1,
+            y1,
+            x2,
+            y2,
+            stroke: isPlus ? '#3b82f6' : '#ef4444',
+            'stroke-width': 4.5,
+            'stroke-dasharray': '10 10',
+            'marker-end': isPlus ? `url(#${plusId})` : `url(#${minusId})`
+          })
+        );
+
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        labelsLayer.appendChild(
+          createSvgEl('rect', {
+            x: mx - 30,
+            y: my - 20,
+            width: 60,
+            height: 40,
+            rx: 10,
+            fill: '#06121c',
+            stroke: isPlus ? '#3b82f6' : '#ef4444',
+            'stroke-width': 2
+          })
+        );
+        const t = createSvgEl('text', {
+          x: mx,
+          y: my,
+          fill: isPlus ? '#93c5fd' : '#fca5a5',
+          'font-size': 26,
+          'font-weight': 700,
+          'font-family': 'Poppins, sans-serif',
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central'
+        });
+        t.textContent = sl.type;
+        labelsLayer.appendChild(t);
+      });
+
+      node.subCauses.forEach((text, i) => {
+        const p = positions[i];
+        const fo = createSvgEl('foreignObject', {
+          x: p.x - halfW,
+          y: p.y - halfH,
+          width: boxW,
+          height: boxH
+        });
+        const div = document.createElement('div');
+        div.style.width = '100%';
+        div.style.height = '100%';
+        div.style.display = 'flex';
+        div.style.alignItems = 'center';
+        div.style.justifyContent = 'center';
+        div.style.textAlign = 'center';
+        div.style.padding = '10px 14px';
+        div.style.borderRadius = '18px';
+        div.style.background = '#0c2234';
+        div.style.border = '2px solid rgba(148, 197, 255, 0.55)';
+        div.style.color = '#f8fafc';
+        div.style.fontFamily = 'Poppins, sans-serif';
+        div.style.fontSize = '26px';
+        div.style.fontWeight = '600';
+        div.style.lineHeight = '1.15';
+        div.textContent = text;
+        fo.appendChild(div);
+        boxesLayer.appendChild(fo);
+      });
+
+      return svg;
+    }
+
+    // Create all 8 separate full-screen detail pages up front
+    NODES.forEach((node) => {
+      const page = document.createElement('section');
+      page.className = 'detail-page';
+      page.id = `page-${node.id}`;
+      page.setAttribute('aria-label', node.label);
+      applyPhotoOrFallback(page, CATEGORY_BACKGROUNDS[node.id]);
+
+      const overlay = document.createElement('div');
+      overlay.className = 'detail-page-overlay';
+      page.appendChild(overlay);
+
+      const header = document.createElement('header');
+      header.className = 'detail-page-header';
+
+      const title = document.createElement('h1');
+      title.textContent = node.label;
+
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'detail-back-btn';
+      backBtn.textContent = '← Back to map';
+      backBtn.addEventListener('click', () => closeDetailPage(true));
+
+      header.appendChild(title);
+      header.appendChild(backBtn);
+      page.appendChild(header);
+
+      const content = document.createElement('div');
+      content.className = 'detail-page-content';
+
+      const layout = document.createElement('div');
+      layout.className = 'detail-layout';
+
+      // Left panel: Sub-causes causal diagram
+      const diagramPanel = document.createElement('div');
+      diagramPanel.className = 'glass-panel';
+      const diagramHeading = document.createElement('h2');
+      diagramHeading.textContent = 'Sub-Causes Diagram';
+      const wrap = document.createElement('div');
+      wrap.className = 'sub-diagram-wrap';
+      wrap.appendChild(buildSubDiagramSvg(node));
+      diagramPanel.appendChild(diagramHeading);
+      diagramPanel.appendChild(wrap);
+
+      // Right panel: Explanation + Short-term / Long-term effects
+      const infoPanel = document.createElement('div');
+      infoPanel.className = 'glass-panel';
+      const infoHeading = document.createElement('h2');
+      infoHeading.textContent = 'How It Connects';
+
+      const infoScroll = document.createElement('div');
+      infoScroll.className = 'info-scroll';
+
+      const exp = document.createElement('p');
+      exp.className = 'info-text';
+      exp.textContent = node.explanation;
+
+      const shortBox = document.createElement('div');
+      shortBox.className = 'effect-box';
+      shortBox.innerHTML = `<span class="effect-label">Short-term effect</span><span>${node.shortTerm}</span>`;
+
+      const longBox = document.createElement('div');
+      longBox.className = 'effect-box';
+      longBox.innerHTML = `<span class="effect-label">Long-term effect</span><span>${node.longTerm}</span>`;
+
+      infoScroll.appendChild(exp);
+      infoScroll.appendChild(shortBox);
+      infoScroll.appendChild(longBox);
+      infoPanel.appendChild(infoHeading);
+      infoPanel.appendChild(infoScroll);
+
+      layout.appendChild(diagramPanel);
+      layout.appendChild(infoPanel);
+      content.appendChild(layout);
+      page.appendChild(content);
+
+      detailContainer.appendChild(page);
+      detailPages.set(node.id, page);
+    });
+
+    function openDetailPage(nodeId, pushHistory) {
+      if (isTransitioning || activePageId === nodeId) return;
+      const page = detailPages.get(nodeId);
+      if (!page) return;
+
+      isTransitioning = true;
+      clearHighlight();
+      activePageId = nodeId;
+
+      if (pushHistory) {
+        try {
+          history.pushState({ page: nodeId }, '', `#${nodeId}`);
+        } catch (err) {
+          // Fallback for sandboxed/blob environments where pushState is restricted
+        }
+      }
+
+      // Quick fade out main screen, then display:none, then fade in detail page
+      mainScreen.classList.add('fading-out');
+      setTimeout(() => {
+        mainScreen.classList.add('hidden');
+        page.classList.add('visible');
+        requestAnimationFrame(() => {
+          page.classList.add('fade-in');
+          isTransitioning = false;
+        });
+      }, 240);
+    }
+
+    function closeDetailPage(pushHistory) {
+      if (isTransitioning || !activePageId) return;
+      const page = detailPages.get(activePageId);
+      isTransitioning = true;
+
+      if (pushHistory && location.hash) {
+        try {
+          history.pushState({ page: null }, '', '#');
+        } catch (err) {
+          // Fallback for sandboxed/blob environments where pushState is restricted
+        }
+      }
+
+      // Fade out detail page, hide it, then show main screen at exact same pan/zoom
+      if (page) page.classList.remove('fade-in');
+      setTimeout(() => {
+        if (page) page.classList.remove('visible');
+        activePageId = null;
+        mainScreen.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          mainScreen.classList.remove('fading-out');
+          isTransitioning = false;
+        });
+      }, 240);
+    }
+
+    // Browser Back/Forward button support
+    window.addEventListener('popstate', (e) => {
+      const targetPage = e.state && e.state.page ? e.state.page : location.hash.replace('#', '');
+      if (targetPage && detailPages.has(targetPage)) {
+        if (activePageId !== targetPage) openDetailPage(targetPage, false);
+      } else if (activePageId) {
+        closeDetailPage(false);
+      }
+    });
+  </script>
+</body>
+</html>
